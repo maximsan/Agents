@@ -10,6 +10,8 @@
   ],
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
+    "agi": "node dist/cli.js",
+    "link:cli": "npm run build && npm link",
     "dev": "tsx watch --env-file=.env src/index.ts",
     "start": "tsx --env-file=.env src/index.ts",
     "eval": "npx lmnr eval",

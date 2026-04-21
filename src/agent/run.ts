@@ -16,11 +16,16 @@ Laminar.initialize({
 export const runAgent = async (
   userMessage: string,
   conversationHistory?: ModelMessage[],
-  callbacks?: AgentCallbacks,
-) => {
-  const { text, toolCalls } = await generateText({
+  _callbacks?: AgentCallbacks,
+): Promise<ModelMessage[]> => {
+  const messagesForModel: ModelMessage[] = [
+    ...(conversationHistory ?? []),
+    { role: "user", content: userMessage },
+  ];
+
+  const result = await generateText({
     model: openai(MODEL_NAME),
-    prompt: userMessage,
+    messages: messagesForModel,
     system: SYSTEM_PROMPT,
     tools,
     experimental_telemetry: {
@@ -29,12 +34,12 @@ export const runAgent = async (
     },
   });
 
-  console.log(text, toolCalls);
+  console.log(result.text, result.toolCalls);
 
-  toolCalls.forEach(async (toolCall) => {
-    const result = await executeTools(toolCall.toolName);
-    console.log(result);
-  });
+  for (const toolCall of result.toolCalls) {
+    const toolResult = await executeTools(toolCall.toolName);
+    console.log(toolResult);
+  }
+
+  return [...messagesForModel, ...result.response.messages];
 };
-
-await runAgent("Tell me the current date and time");
